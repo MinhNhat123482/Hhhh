@@ -1,0 +1,632 @@
+-- THE STRONGEST BATTLEGROUND FPS BOOST + ANTI-LAG PREMIUM MENU (NO KIBA TECH)
+-- MADE BY MINHNHAT#666 | discord.gg/rips
+-- Gồm các tối ưu mạnh mẽ và menu nhập key, menu nổi, kết hợp fix lag liên tục
+
+if not _G.Ignore then
+    _G.Ignore = {} -- Danh sách Instance sẽ bị bỏ qua
+end
+if _G.SendNotifications == nil then
+    _G.SendNotifications = true
+end
+if _G.ConsoleLogs == nil then
+    _G.ConsoleLogs = false
+end
+
+if not game:IsLoaded() then repeat task.wait() until game:IsLoaded() end
+
+if not _G.Settings then
+    _G.Settings = {
+        Players = {
+            ["Ignore Me"] = true,
+            ["Ignore Others"] = true,
+            ["Ignore Tools"] = true
+        },
+        Meshes = {
+            NoMesh = false,
+            NoTexture = false,
+            Destroy = false
+        },
+        Images = {
+            Invisible = true,
+            Destroy = false
+        },
+        Explosions = {
+            Smaller = true,
+            Invisible = false,
+            Destroy = false
+        },
+        Particles = {
+            Invisible = true,
+            Destroy = false
+        },
+        TextLabels = {
+            LowerQuality = false,
+            Invisible = false,
+            Destroy = false
+        },
+        MeshParts = {
+            LowerQuality = true,
+            Invisible = false,
+            NoTexture = false,
+            NoMesh = false,
+            Destroy = false
+        },
+        Other = {
+            ["FPS Cap"] = true,
+            ["No Camera Effects"] = true,
+            ["No Clothes"] = true,
+            ["Low Water Graphics"] = true,
+            ["No Shadows"] = true,
+            ["Low Rendering"] = true,
+            ["Low Quality Parts"] = true,
+            ["Low Quality Models"] = true,
+            ["Reset Materials"] = true,
+            ["Lower Quality MeshParts"] = true,
+            ClearNilInstances = false
+        }
+    }
+end
+
+local Players, Lighting, StarterGui, MaterialService = game:GetService("Players"), game:GetService("Lighting"), game:GetService("StarterGui"), game:GetService("MaterialService")
+local ME, CanBeEnabled = Players.LocalPlayer, {"ParticleEmitter", "Trail", "Smoke", "Fire", "Sparkles"}
+
+local function PartOfCharacter(Inst)
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= ME and v.Character and Inst:IsDescendantOf(v.Character) then
+            return true
+        end
+    end
+    return false
+end
+local function DescendantOfIgnore(Inst)
+    for _, v in pairs(_G.Ignore) do
+        if Inst:IsDescendantOf(v) then
+            return true
+        end
+    end
+    return false
+end
+
+local function CheckIfBad(Inst)
+    if not Inst:IsDescendantOf(Players) and (
+        (_G.Settings.Players["Ignore Others"] and not PartOfCharacter(Inst)) or not _G.Settings.Players["Ignore Others"]
+    ) and (
+        (_G.Settings.Players["Ignore Me"] and ME.Character and not Inst:IsDescendantOf(ME.Character)) or not _G.Settings.Players["Ignore Me"]
+    ) and (
+        (_G.Settings.Players["Ignore Tools"] and not Inst:IsA("BackpackItem") and not Inst:FindFirstAncestorWhichIsA("BackpackItem")) or not _G.Settings.Players["Ignore Tools"]
+    ) and (
+        (_G.Ignore and not table.find(_G.Ignore, Inst) and not DescendantOfIgnore(Inst)) or (not _G.Ignore or type(_G.Ignore) ~= "table" or #_G.Ignore <= 0)
+    ) then
+        if Inst:IsA("DataModelMesh") then
+            if Inst:IsA("SpecialMesh") then
+                if _G.Settings.Meshes.NoMesh then Inst.MeshId = "" end
+                if _G.Settings.Meshes.NoTexture then Inst.TextureId = "" end
+            end
+            if _G.Settings.Meshes.Destroy then Inst:Destroy() end
+        elseif Inst:IsA("FaceInstance") then
+            if _G.Settings.Images.Invisible then Inst.Transparency = 1; Inst.Shiny = 1 end
+            if _G.Settings.Images.Destroy then Inst:Destroy() end
+        elseif Inst:IsA("ShirtGraphic") then
+            if _G.Settings.Images.Invisible then Inst.Graphic = "" end
+            if _G.Settings.Images.Destroy then Inst:Destroy() end
+        elseif table.find(CanBeEnabled, Inst.ClassName) then
+            if _G.Settings.Particles and _G.Settings.Particles.Invisible then Inst.Enabled = false end
+            if _G.Settings.Particles and _G.Settings.Particles.Destroy then Inst:Destroy() end
+        elseif Inst:IsA("PostEffect") and (_G.Settings.Other["No Camera Effects"]) then
+            Inst.Enabled = false
+        elseif Inst:IsA("Explosion") then
+            if _G.Settings.Explosions and _G.Settings.Explosions.Smaller then Inst.BlastPressure = 1; Inst.BlastRadius = 1 end
+            if _G.Settings.Explosions and _G.Settings.Explosions.Invisible then Inst.BlastPressure = 1; Inst.BlastRadius = 1; Inst.Visible = false end
+            if _G.Settings.Explosions and _G.Settings.Explosions.Destroy then Inst:Destroy() end
+        elseif Inst:IsA("Clothing") or Inst:IsA("SurfaceAppearance") or Inst:IsA("BaseWrap") then
+            if _G.Settings.Other["No Clothes"] then Inst:Destroy() end
+        elseif Inst:IsA("BasePart") and not Inst:IsA("MeshPart") then
+            if _G.Settings.Other["Low Quality Parts"] then Inst.Material = Enum.Material.Plastic; Inst.Reflectance = 0 end
+        elseif Inst:IsA("TextLabel") and Inst:IsDescendantOf(workspace) then
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.LowerQuality then
+                Inst.Font = Enum.Font.SourceSans
+                Inst.TextScaled = false
+                Inst.RichText = false
+                Inst.TextSize = 14
+            end
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.Invisible then Inst.Visible = false end
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.Destroy then Inst:Destroy() end
+        elseif Inst:IsA("Model") then
+            if _G.Settings.Other["Low Quality Models"] then Inst.LevelOfDetail = 1 end
+        elseif Inst:IsA("MeshPart") then
+            if _G.Settings.MeshParts and _G.Settings.MeshParts.LowerQuality then Inst.RenderFidelity = 2; Inst.Reflectance = 0; Inst.Material = Enum.Material.Plastic end
+            if _G.Settings.MeshParts and _G.Settings.MeshParts.Invisible then Inst.Transparency = 1; Inst.RenderFidelity = 2; Inst.Reflectance = 0; Inst.Material = Enum.Material.Plastic end
+            if _G.Settings.MeshParts and _G.Settings.MeshParts.NoTexture then Inst.TextureID = "" end
+            if _G.Settings.MeshParts and _G.Settings.MeshParts.NoMesh then Inst.MeshId = "" end
+            if _G.Settings.MeshParts and _G.Settings.MeshParts.Destroy then Inst:Destroy() end
+        end
+    end
+end
+
+if _G.SendNotifications then
+    StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "Loading FPS Booster...", Duration = math.huge, Button1 = "Okay"})
+end
+
+-- Tối ưu lighting, terrain, chất lượng, material, fps cap, clear nil
+local function optimizeServices()
+    coroutine.wrap(function()
+        if _G.Settings.Other["Low Water Graphics"] then
+            local terrain = workspace:FindFirstChildOfClass("Terrain") or workspace:WaitForChild("Terrain")
+            terrain.WaterWaveSize = 0
+            terrain.WaterWaveSpeed = 0
+            terrain.WaterReflectance = 0
+            terrain.WaterTransparency = 0
+            if sethiddenproperty then sethiddenproperty(terrain, "Decoration", false) end
+            if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "Low Water Graphics Enabled", Duration = 5, Button1 = "Okay"}) end
+        end
+    end)()
+
+    coroutine.wrap(function()
+        if _G.Settings.Other["No Shadows"] then
+            Lighting.GlobalShadows = false
+            Lighting.FogEnd = 9e9
+            Lighting.ShadowSoftness = 0
+            if sethiddenproperty then sethiddenproperty(Lighting, "Technology", 2) end
+            if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "No Shadows Enabled", Duration = 5, Button1 = "Okay"}) end
+        end
+    end)()
+
+    coroutine.wrap(function()
+        if _G.Settings.Other["Low Rendering"] then
+            settings().Rendering.QualityLevel = 1
+            settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Level04
+            if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "Low Rendering Enabled", Duration = 5, Button1 = "Okay"}) end
+        end
+    end)()
+
+    coroutine.wrap(function()
+        if _G.Settings.Other["Reset Materials"] then
+            for _, v in pairs(MaterialService:GetChildren()) do v:Destroy() end
+            MaterialService.Use2022Materials = false
+            if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "Reset Materials Enabled", Duration = 5, Button1 = "Okay"}) end
+        end
+    end)()
+
+    coroutine.wrap(function()
+        if _G.Settings.Other["FPS Cap"] then
+            if setfpscap then
+                setfpscap(1e6)
+                if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "FPS Uncapped", Duration = 5, Button1 = "Okay"}) end
+            else
+                StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "FPS Cap Failed", Duration = math.huge, Button1 = "Okay"})
+            end
+        end
+    end)()
+
+    coroutine.wrap(function()
+        if _G.Settings.Other["ClearNilInstances"] and getnilinstances then
+            for _, v in pairs(getnilinstances()) do pcall(v.Destroy, v) end
+            if _G.SendNotifications then StarterGui:SetCore("SendNotification", {Title = "discord.gg/rips", Text = "Cleared Nil Instances", Duration = 5, Button1 = "Okay"}) end
+        end
+    end)()
+end
+
+optimizeServices()
+
+-- Quét toàn map 1 lần
+local Descendants = game:GetDescendants()
+if _G.SendNotifications then
+    StarterGui:SetCore("SendNotification", {
+        Title = "discord.gg/rips",
+        Text = "Checking " .. #Descendants .. " Instances...",
+        Duration = 15,
+        Button1 = "Okay"
+    })
+end
+for _, v in pairs(Descendants) do
+    CheckIfBad(v)
+end
+StarterGui:SetCore("SendNotification", {
+    Title = "discord.gg/rips",
+    Text = "FPS Booster Loaded!",
+    Duration = math.huge,
+    Button1 = "Okay"
+})
+
+game.DescendantAdded:Connect(function(value)
+    wait(_G.LoadedWait or 1)
+    CheckIfBad(value)
+end)
+
+--------------------------------------------------------------------------------
+-- MENU NỔI GIẢM LAG + COMBO - MNHAT PREMIUM (KHÔNG KIBA TECH)
+--------------------------------------------------------------------------------
+
+local KEY = "MINHNHAT PREMIUM"
+local player = game.Players.LocalPlayer
+local playergui = player:WaitForChild("PlayerGui")
+local UIS = game:GetService("UserInputService")
+
+-- Giao diện nhập KEY
+local keyGui = Instance.new("ScreenGui", playergui)
+keyGui.Name = "MNHAT_PREMIUM_KEY"
+keyGui.ResetOnSpawn = false
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 370, 0, 160)
+keyFrame.Position = UDim2.new(0.5, -185, 0.4, 0)
+keyFrame.BackgroundColor3 = Color3.fromRGB(32, 32, 48)
+keyFrame.BackgroundTransparency = 0.07
+keyFrame.Active = true
+keyFrame.Draggable = true
+keyFrame.Parent = keyGui
+
+local keyTitle = Instance.new("TextLabel")
+keyTitle.Text = "MNHAT PREMIUM - NHẬP KEY"
+keyTitle.Font = Enum.Font.GothamBold
+keyTitle.TextSize = 25
+keyTitle.TextColor3 = Color3.fromRGB(255, 221, 92)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Size = UDim2.new(1, 0, 0, 45)
+keyTitle.Parent = keyFrame
+
+local keyBox = Instance.new("TextBox")
+keyBox.PlaceholderText = "Nhập key của bạn..."
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextSize = 20
+keyBox.TextColor3 = Color3.fromRGB(255,255,255)
+keyBox.BackgroundColor3 = Color3.fromRGB(50, 50, 64)
+keyBox.Size = UDim2.new(0.8, 0, 0, 38)
+keyBox.Position = UDim2.new(0.1, 0, 0, 60)
+keyBox.Parent = keyFrame
+keyBox.ClearTextOnFocus = false
+
+local submitBtn = Instance.new("TextButton")
+submitBtn.Text = "KÍCH HOẠT"
+submitBtn.Font = Enum.Font.GothamBold
+submitBtn.TextSize = 20
+submitBtn.Size = UDim2.new(0.6, 0, 0, 36)
+submitBtn.Position = UDim2.new(0.2, 0, 0, 110)
+submitBtn.BackgroundColor3 = Color3.fromRGB(64, 200, 96)
+submitBtn.TextColor3 = Color3.new(1,1,1)
+submitBtn.Parent = keyFrame
+
+local keyInfo = Instance.new("TextLabel")
+keyInfo.Text = ""
+keyInfo.Font = Enum.Font.Gotham
+keyInfo.TextSize = 16
+keyInfo.TextColor3 = Color3.fromRGB(255, 100, 100)
+keyInfo.BackgroundTransparency = 1
+keyInfo.Position = UDim2.new(0, 0, 1, 0)
+keyInfo.Size = UDim2.new(1, 0, 0, 25)
+keyInfo.Parent = keyFrame
+
+-- Hàm tạo menu chính (KHÔNG KIBA TECH)
+local function createMenu()
+    local sg = Instance.new("ScreenGui", playergui)
+    sg.Name = "MNHAT_PREMIUM_MENU"
+    sg.ResetOnSpawn = false
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 340, 0, 340)
+    frame.Position = UDim2.new(0, 40, 0, 100)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    frame.BackgroundTransparency = 0.15
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = sg
+
+    local title = Instance.new("TextLabel")
+    title.Text = "MNHAT PREMIUM"
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 27
+    title.TextColor3 = Color3.fromRGB(255, 221, 92)
+    title.BackgroundTransparency = 1
+    title.Size = UDim2.new(1, 0, 0, 45)
+    title.Parent = frame
+
+    local version = Instance.new("TextLabel")
+    version.Text = "KEY: MINHNHAT PREMIUM"
+    version.Font = Enum.Font.Gotham
+    version.TextSize = 14
+    version.TextColor3 = Color3.fromRGB(220, 220, 200)
+    version.BackgroundTransparency = 1
+    version.Position = UDim2.new(0, 0, 0, 42)
+    version.Size = UDim2.new(1, 0, 0, 20)
+    version.Parent = frame
+
+    local hideBtn = Instance.new("TextButton")
+    hideBtn.Text = "Ẩn/Bật Menu"
+    hideBtn.Font = Enum.Font.GothamBold
+    hideBtn.TextSize = 16
+    hideBtn.Size = UDim2.new(0, 110, 0, 32)
+    hideBtn.Position = UDim2.new(1, -115, 0, 7)
+    hideBtn.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+    hideBtn.TextColor3 = Color3.new(1,1,1)
+    hideBtn.Parent = frame
+    hideBtn.MouseButton1Click:Connect(function()
+        sg.Enabled = not sg.Enabled
+    end)
+
+    -- Tạo tab selector
+    local tabFrame = Instance.new("Frame")
+    tabFrame.Size = UDim2.new(1, 0, 0, 40)
+    tabFrame.Position = UDim2.new(0,0,0,65)
+    tabFrame.BackgroundTransparency = 1
+    tabFrame.Parent = frame
+
+    local tab1Btn = Instance.new("TextButton")
+    tab1Btn.Text = "Giảm Lag"
+    tab1Btn.Font = Enum.Font.GothamBold
+    tab1Btn.TextSize = 17
+    tab1Btn.Size = UDim2.new(0.5, -2, 1, 0)
+    tab1Btn.Position = UDim2.new(0,0,0,0)
+    tab1Btn.BackgroundColor3 = Color3.fromRGB(75, 170, 255)
+    tab1Btn.TextColor3 = Color3.fromRGB(255,255,255)
+    tab1Btn.Parent = tabFrame
+
+    local tab2Btn = Instance.new("TextButton")
+    tab2Btn.Text = "Hỗ Trợ Combo"
+    tab2Btn.Font = Enum.Font.GothamBold
+    tab2Btn.TextSize = 17
+    tab2Btn.Size = UDim2.new(0.5, -2, 1, 0)
+    tab2Btn.Position = UDim2.new(0.5, 2, 0, 0)
+    tab2Btn.BackgroundColor3 = Color3.fromRGB(120, 210, 150)
+    tab2Btn.TextColor3 = Color3.fromRGB(255,255,255)
+    tab2Btn.Parent = tabFrame
+
+    -- Content containers cho từng tab
+    local content1 = Instance.new("Frame")
+    content1.Size = UDim2.new(1, 0, 1, -110)
+    content1.Position = UDim2.new(0,0,0,105)
+    content1.BackgroundTransparency = 1
+    content1.Parent = frame
+
+    local content2 = Instance.new("Frame")
+    content2.Size = UDim2.new(1, 0, 1, -110)
+    content2.Position = UDim2.new(0,0,0,105)
+    content2.BackgroundTransparency = 1
+    content2.Visible = false
+    content2.Parent = frame
+
+    -- Hàm chuyển tab
+    local function selectTab(tab)
+        content1.Visible = (tab == 1)
+        content2.Visible = (tab == 2)
+        tab1Btn.BackgroundColor3 = tab == 1 and Color3.fromRGB(75, 170, 255) or Color3.fromRGB(50, 130, 200)
+        tab2Btn.BackgroundColor3 = tab == 2 and Color3.fromRGB(120, 210, 150) or Color3.fromRGB(80, 150, 100)
+    end
+    tab1Btn.MouseButton1Click:Connect(function() selectTab(1) end)
+    tab2Btn.MouseButton1Click:Connect(function() selectTab(2) end)
+    selectTab(1)
+
+    -- Tab 1 - Nút giảm lag tổng hợp, tối ưu liên tục, tắt hiệu ứng, tối ưu cây/đá/đất
+    local function createButton(text, posY, callback)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, -30, 0, 37)
+        btn.Position = UDim2.new(0, 15, 0, posY)
+        btn.Text = text
+        btn.Font = Enum.Font.GothamSemibold
+        btn.TextSize = 20
+        btn.BackgroundColor3 = Color3.fromRGB(55, 170, 255)
+        btn.TextColor3 = Color3.fromRGB(255,255,255)
+        btn.AutoButtonColor = true
+        btn.Parent = content1
+        btn.MouseButton1Click:Connect(callback)
+        return btn
+    end
+
+    createButton("BẬT GIẢM LAG TOÀN DIỆN", 6, function()
+        for _, v in pairs(game.Lighting:GetChildren()) do pcall(function() v:Destroy() end) end
+        game.Lighting.GlobalShadows = false
+        game.Lighting.FogEnd = 1e6
+        game.Lighting.Brightness = 1
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Explosion") then pcall(function() v:Destroy() end)
+            elseif v:IsA("Decal") then v.Transparency = 1 end
+        end
+        game.Workspace.Terrain.WaterWaveSize = 0
+        game.Workspace.Terrain.WaterWaveSpeed = 0
+        game.Workspace.Terrain.WaterReflectance = 0
+        game.Workspace.Terrain.WaterTransparency = 1
+        for _, s in pairs(game:GetService("SoundService"):GetChildren()) do
+            if s:IsA("Sound") then s.Volume = 0 end
+        end
+        for _, v in pairs(game.Lighting:GetChildren()) do
+            if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") then
+                v.Enabled = false
+            end
+        end
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "MNHAT PREMIUM",
+            Text = "Đã bật giảm lag toàn diện!",
+            Duration = 4
+        })
+    end)
+
+    createButton("TỐI ƯU LIÊN TỤC (10s)", 53, function()
+        local function removeEffects()
+            for _,v in ipairs(game:GetDescendants()) do
+                if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then
+                    v.Enabled = false
+                end
+            end
+        end
+        local function lowerGraphics()
+            if settings().RenderingQualityLevel then
+                settings().RenderingQualityLevel = Enum.QualityLevel.Level01
+            end
+            if settings().RenderingFrameRate then
+                settings().RenderingFrameRate = 30
+            end
+        end
+        local function removeTextures()
+            for _,v in ipairs(game:GetDescendants()) do
+                if v:IsA("Texture") or v:IsA("Decal") then
+                    v.Transparency = 1
+                end
+            end
+        end
+        local function optimize()
+            removeEffects()
+            lowerGraphics()
+            removeTextures()
+            for _,v in ipairs(game:GetDescendants()) do
+                if v:IsA("Sound") then
+                    v.Volume = 1.0
+                end
+            end
+        end
+        spawn(function()
+            while true do
+                pcall(optimize)
+                wait(10)
+            end
+        end)
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "MNHAT PREMIUM",
+            Text = "Đang tối ưu liên tục mỗi 10 giây!",
+            Duration = 4
+        })
+    end)
+
+    createButton("TẮT HIỆU ỨNG CHIÊU THỨC", 100, function()
+        local EffectNames = {"Explosion", "PunchEffect", "SlashEffect", "EnergyBall", "WindEffect", "Shockwave"}
+        local function ReduceEffectsInModel(model)
+            for _, descendant in ipairs(model:GetDescendants()) do
+                if descendant:IsA("ParticleEmitter") or descendant:IsA("Trail") or descendant:IsA("Beam") then
+                    descendant.Enabled = false
+                elseif descendant:IsA("PointLight") or descendant:IsA("SpotLight") or descendant:IsA("SurfaceLight") then
+                    descendant.Enabled = false
+                elseif descendant:IsA("Sound") then
+                    descendant.Volume = 0.1
+                end
+            end
+        end
+        game.Workspace.ChildAdded:Connect(function(child)
+            for _, name in ipairs(EffectNames) do
+                if string.find(child.Name, name) then
+                    ReduceEffectsInModel(child)
+                end
+            end
+        end)
+        for _, obj in ipairs(game.Workspace:GetChildren()) do
+            for _, name in ipairs(EffectNames) do
+                if string.find(obj.Name, name) then
+                    ReduceEffectsInModel(obj)
+                end
+            end
+        end
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "MNHAT PREMIUM",
+            Text = "Đã tắt hiệu ứng chiêu thức mạnh!",
+            Duration = 4
+        })
+    end)
+
+    createButton("GIẢM HIỆU ỨNG CÂY & ĐÁ ĐẤT", 147, function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Beam") or v:IsA("Trail") then
+                if v.Parent and v.Parent.Name:lower():find("tree") then v.Enabled = false end
+            elseif v:IsA("Decal") or v:IsA("Texture") then
+                if v.Parent and v.Parent.Name:lower():find("tree") then v.Transparency = 1 end
+            elseif v:IsA("BasePart") then
+                if v.Name:lower():find("tree") then v.Transparency = 0.7 end
+            end
+        end
+        spawn(function()
+            while true do
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("ParticleEmitter") or v:IsA("Beam") or v:IsA("Trail") then
+                        if v.Parent and (v.Parent.Name:lower():find("rock") or v.Parent.Name:lower():find("stone")) then
+                            v.Enabled = false
+                        end
+                    elseif v:IsA("MeshPart") or v:IsA("Part") then
+                        if v.Name:lower():find("rock") or v.Name:lower():find("stone") then
+                            v.Transparency = 1
+                            if v:FindFirstChildOfClass("ParticleEmitter") then
+                                v:FindFirstChildOfClass("ParticleEmitter").Enabled = false
+                            end
+                        end
+                    end
+                end
+                wait(0.5)
+            end
+        end)
+        local function disableRockEffects(parent)
+            for _, v in pairs(parent:GetDescendants()) do
+                if v:IsA("ParticleEmitter") or v:IsA("Smoke") or v:IsA("Fire") then
+                    local n = v.Name:lower()
+                    if n:find("rock") or n:find("ground") or n:find("debris") or n:find("dust") or n:find("earth") or n:find("dirt") then
+                        v.Enabled = false
+                        if v:IsA("ParticleEmitter") then
+                            v.Rate = 0
+                            v.Lifetime = NumberRange.new(0)
+                        end
+                    end
+                end
+            end
+        end
+        disableRockEffects(workspace)
+        workspace.DescendantAdded:Connect(function(obj)
+            if obj:IsA("ParticleEmitter") or obj:IsA("Smoke") or obj:IsA("Fire") then
+                local n = obj.Name:lower()
+                if n:find("rock") or n:find("ground") or n:find("debris") or n:find("dust") or n:find("earth") or n:find("dirt") then
+                    obj.Enabled = false
+                    if obj:IsA("ParticleEmitter") then
+                        obj.Rate = 0
+                        obj.Lifetime = NumberRange.new(0)
+                    end
+                end
+            end
+        end)
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "MNHAT PREMIUM",
+            Text = "Đã giảm hiệu ứng cây và đá đất!",
+            Duration = 4
+        })
+    end)
+
+    -- Tab 2: Combo hỗ trợ (Không có nút Kiba Tech)
+    local infolabel = Instance.new("TextLabel")
+    infolabel.Size = UDim2.new(1, -20, 0, 44)
+    infolabel.Position = UDim2.new(0, 10, 0, 0)
+    infolabel.Text = "HỖ TRỢ COMBO - TỰ ĐỘNG PHÍM, AUTO COMBO\nBạn có thể tự thêm các tính năng combo tại đây!"
+    infolabel.TextColor3 = Color3.fromRGB(255,255,175)
+    infolabel.BackgroundTransparency = 1
+    infolabel.Font = Enum.Font.Gotham
+    infolabel.TextSize = 18
+    infolabel.TextWrapped = true
+    infolabel.Parent = content2
+
+    -- Ẩn/bật menu bằng RightShift
+    UIS.InputBegan:Connect(function(input, gpe)
+        if not gpe and input.KeyCode == Enum.KeyCode.RightShift then
+            sg.Enabled = not sg.Enabled
+        end
+    end)
+
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "MNHAT PREMIUM",
+        Text = "Đã kích hoạt! [RightShift] để ẩn/bật menu.",
+        Duration = 6
+    })
+end
+
+-- Xử lý nhập key
+submitBtn.MouseButton1Click:Connect(function()
+    local userKey = keyBox.Text or ""
+    if userKey == KEY then
+        keyInfo.Text = "Đúng key! Đang mở menu..."
+        wait(0.5)
+        keyGui:Destroy()
+        createMenu()
+    else
+        keyInfo.Text = "Sai key! Liên hệ MinhNhat để mua key."
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "MNHAT PREMIUM",
+            Text = "Sai key! Liên hệ MinhNhat để mua key.",
+            Duration = 6
+        })
+    end
+end)
+keyBox.FocusLost:Connect(function(enter)
+    if enter then
+        submitBtn:FireMouseButton1Click()
+    end
+end)
